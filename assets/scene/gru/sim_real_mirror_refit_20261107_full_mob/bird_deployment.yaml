@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "setup_id": "tray_water",
+  "model_id": "sim_real_mirror_refit_20261107_full_mob",
+  "feature_count": 211,
+  "dynamics_role": "frozen_feature_sidecar",
+  "output_domain": "filtered_residual",
+  "checkpoint_sha256": "289b070131bef48383af36a2684e97af2395666254b64ee42194a2579c91f2e3",
+  "online_link7_sha256": "94072c5be73a2ef229181dd3eba4cb262b19414f2f7fd08bccd4d78666c22305",
+  "online_baseline_sha256": "34024ebead194d205851432a6b79317637334d45bbeeb8caf34376aa9b33c69f",
+  "input_policy": "live",
+  "validation_status": "simulation_only_not_for_real_robot",
+  "files": {
+    "calibrated_dynamics.bin": "ef93157b512933fc0fc877f0fbc7c52d6f532fe34aee912b3c01bd47ebff48f8",
+    "calibrated_dynamics_test_vectors.bin": "a37cc13af0e44b8ad413ef27c1b36a6ec17a68c1bcf1a2f36b4a916400c4bf29",
+    "feedforward_v2_feedback_blind_e2e_test_vectors.bin": "f6eb983e7ecdf146b351ad65cda4384e3d1a2302c8c3e160d009284450260710",
+    "feedforward_v2_feedback_blind_gru_native.bin": "5a143d4b57c0a163de74481d1367231acd8707b74224cd41bbb9015ef1e5ded5",
+    "feedforward_v2_feedback_blind_gru_test_vectors.bin": "075593a1af36fb4a561f0af06b1a490a1904ef005827299289bb060e0cdbb91d",
+    "fr3.xml": "874c65d9bf1e37d7a3a9113f59d87e6cf88a6f1194d46f6b30563e14f67b182e",
+    "manifest.json": "c6e70f72946bd3c806394d14ff99218c457cf1e033ea2ab526e97fe34e78f4b8"
+  }
+}

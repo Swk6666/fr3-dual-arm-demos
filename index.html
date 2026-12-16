@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dual-arm DEER-WBC · Simulator and results</title>
+  <meta name="description" content="Two Franka FR3 arms on a moving base carry one object. Run the simulation in the browser, drive it with a SpaceMouse, or replay recorded runs." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <header class="topbar">
+      <span class="brand">Dual-arm DEER-WBC</span>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="live" class="active" aria-selected="true">Live simulation</button>
+        <button role="tab" data-tab="results" aria-selected="false">Results</button>
+      </nav>
+      <button class="quiet" id="togglePanel" title="H">Hide panel</button>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="viewport" aria-label="3D view of the two arms and the payload"></canvas>
+      <div class="chip top-left"><span id="clock">0.0 s</span><span id="rate"></span><span id="state"></span></div>
+      <div class="readout">
+        <span id="readoutLabel">Object position error</span>
+        <div><b id="readoutValue">–</b><i>mm</i></div>
+        <small id="readoutSub">RMS over the last second</small>
+      </div>
+      <div class="pillbar bottom-left">
+        <button data-camera="overview" class="active">Overview</button>
+        <button data-camera="front">Front</button>
+        <button data-camera="operator">Operator</button>
+        <button data-camera="object">Object</button>
+        <button data-camera="top">Top</button>
+        <button id="pullMode" class="live-only" title="Drag the block to pull it, up to 20 N (or hold Ctrl / ⌘ and drag)">Pull</button>
+        <button id="share" title="Copy a link to what is shown">Link</button>
+      </div>
+      <section class="keys live-only" id="keys" aria-label="Keyboard control">
+        <header><b id="driver">Keyboard</b><span id="driveState" class="hidden"></span></header>
+        <div class="clusters">
+          <div><div><kbd data-key="KeyQ" title="Down">Q</kbd><kbd data-key="KeyW" title="Away from the camera">W</kbd><kbd data-key="KeyE" title="Up">E</kbd></div>
+            <div><kbd data-key="KeyA" title="Left">A</kbd><kbd data-key="KeyS" title="Towards the camera">S</kbd><kbd data-key="KeyD" title="Right">D</kbd></div><small>Move</small></div>
+          <div><div><kbd data-key="KeyU" title="Roll left">U</kbd><kbd data-key="KeyI" title="Pitch forward">I</kbd><kbd data-key="KeyO" title="Roll right">O</kbd></div>
+            <div><kbd data-key="KeyJ" title="Yaw left">J</kbd><kbd data-key="KeyK" title="Pitch back">K</kbd><kbd data-key="KeyL" title="Yaw right">L</kbd></div><small>Rotate</small></div>
+        </div>
+        <div class="travel" title="Share of the allowed travel in use"><i id="travel"></i></div>
+        <footer>R home · Space brake · Shift slow</footer>
+      </section>
+      <div class="player hidden" id="player">
+        <button id="replayPlay" aria-label="Play or pause">Pause</button>
+        <input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Time" />
+        <span id="scrubTime"></span>
+        <select id="replaySpeed" aria-label="Replay speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+      <div class="notice hidden" id="notice" role="status"></div>
+      <div class="toast hidden" id="toast" role="status"></div>
+      <div class="loading" id="loading"><div><p id="loadingText">Loading the simulation…</p><div class="bar"><i id="loadingBar"></i></div></div></div>
+    </main>
+
+    <aside class="panel" id="panel">
+      <div data-view="live" class="view">
+        <section class="card">
+          <h2>Live simulation</h2>
+          <p>Two FR3 arms hold one block while their base moves. Physics, sensors, joint friction and controller run in your browser.</p>
+          <label class="row"><span>Object motion</span><select id="task">
+            <option value="hold">Hold still</option><option value="circle">Circle</option><option value="figure8">Figure eight</option>
+            <option value="circle_roll">Circle with roll</option><option value="circle_xy">Horizontal circle</option></select></label>
+          <label class="row"><span>Base motion</span><select id="base">
+            <option value="static">Fixed</option><option value="shared_wave">Sea wave, shared torso</option><option value="independent_waves">Sea wave, separate bases</option></select></label>
+          <label class="row"><span>Controller</span><select id="controller">
+            <option value="coupled_wrist_ft">Coupled, wrist force sensors</option><option value="coupled_sensorless">Coupled, sensorless</option>
+            <option value="coupled_static">Coupled, assumes a fixed base</option><option value="decentralized_full">Two separate controllers</option>
+            <option value="decentralized_static">Separate, assume a fixed base</option></select></label>
+          <label class="row"><span>Grasp</span><select id="scene"><option value="weld">Rigid</option><option value="friction_pinch">Friction only</option></select></label>
+          <p class="note" id="endurance"></p>
+          <div class="buttons"><button id="pause">Pause</button><button id="reset">Restart</button></div>
+        </section>
+        <section class="card">
+          <h3>Drive it yourself</h3>
+          <div class="seg" id="target" role="group" aria-label="What to drive"><button data-target="0" class="active">Object</button><button data-target="1">Base</button></div>
+          <p class="hint" id="targetHint"></p>
+          <p class="note" id="driveHint"></p>
+          <div class="device" id="device"><i></i><span id="deviceName">SpaceMouse</span><button id="deviceButton">Connect</button></div>
+          <p class="hint" id="deviceHint"></p>
+          <label class="row"><span>Top speed</span><select id="gear"><option value="0.15">3 cm/s</option><option value="0.3" selected>6 cm/s</option><option value="0.5">10 cm/s</option></select></label>
+          <label class="row check"><span>Directions follow the camera</span><input type="checkbox" id="cameraFrame" checked /></label>
+          <div class="buttons"><button id="home">Home</button><button id="brake">Brake</button></div>
+        </section>
+        <section class="card" id="liveCharts"></section>
+        <details class="card">
+          <summary>More settings</summary>
+          <label class="row"><span>Wave size</span><input type="range" id="wave" min="0" max="1" step="0.05" value="1" /><output id="waveValue"></output></label>
+          <label class="row"><span title="The controllers always assume 2 kg">Actual block mass</span><input type="range" id="mass" min="1" max="5" step="0.5" value="2" /><output id="massValue"></output></label>
+          <label class="row" id="squeezeRow"><span>Squeeze force</span><input type="range" id="squeeze" min="20" max="50" step="5" value="30" /><output id="squeezeValue"></output></label>
+          <label class="row"><span>Playback speed</span><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          <table class="figures" id="figures"></table>
+        </details>
+      </div>
+
+      <div data-view="results" class="view hidden">
+        <section class="card">
+          <h2 id="runTitle">Results</h2>
+          <p id="runNote">Recorded simulations, videos and figures. Pick one below, or drop a replay file on the 3D view.</p>
+          <table class="figures" id="runFigures"></table>
+          <div class="buttons"><button id="openFile">Open file…</button><a class="button hidden" id="download" download>Download</a><input type="file" id="file" class="hidden" accept=".gz,.darp" /></div>
+        </section>
+        <section class="card hidden" id="runCharts"></section>
+        <section class="card">
+          <input type="search" id="search" placeholder="Search results" aria-label="Search results" />
+          <div id="library"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3>Display</h3>
+        <label class="row check"><span>Commanded pose (outline)</span><input type="checkbox" data-show="ghost" checked /></label>
+        <label class="row check"><span>Commanded path</span><input type="checkbox" data-show="path" checked /></label>
+        <label class="row check"><span>Object trail</span><input type="checkbox" data-show="trail" /></label>
+        <label class="row check"><span>Frames</span><input type="checkbox" data-show="frames" /></label>
+      </section>
+    </aside>
+  </div>
+  <dialog id="media"><button id="mediaClose" aria-label="Close">Close</button><div id="mediaBody"></div><p id="mediaTitle"></p></dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
