@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual-Arm DEER-WBC · Interactive Simulator</title>
+  <meta name="description" content="Two Franka arms carry one block while the robot under them moves. Physics and control run in your browser." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <a class="brand" href="../" title="Back to project page"><span class="brand-back" aria-hidden="true">‹</span>Dual-Arm DEER-WBC</a>
+      <nav class="demo-tabs" id="demoTabs">
+        <button class="demo-tab active" data-demo="still">Still Block</button>
+        <button class="demo-tab" data-demo="tracking">Tracking</button>
+        <button class="demo-tab" data-demo="payload">Heavy Payload</button>
+        <button class="demo-tab" data-demo="friction">Friction Grasp</button>
+        <button class="demo-tab" data-demo="results">Results</button>
+      </nav>
+      <div class="nav-links">
+        <button class="nav-link" id="btnToggleSidebar" title="Toggle side panel (H)">Hide panel</button>
+      </div>
+    </header>
+
+    <main class="viewport-wrap" id="stage">
+      <canvas id="viewport" aria-label="3D view of the two arms and the block they carry"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hud-chip"><span id="hudTime">0.0 s</span><span class="sep">·</span><span id="hudRtf">1.00×</span><span class="sep hidden" id="hudPhaseSep">·</span><span id="hudPhase" class="hidden"></span></div>
+      </div>
+
+      <div class="readout" id="readout">
+        <div class="readout-head">
+          <span class="readout-label">Block error</span>
+          <span class="readout-tag" id="readoutTag">Ours</span>
+        </div>
+        <div class="readout-value"><span id="readoutValue">–</span><span class="readout-unit">mm</span></div>
+        <div class="readout-sub" id="readoutSub">RMS over last 1 s</div>
+        <div class="readout-extra" id="readoutExtra">
+          <div class="rx-row"><span id="rxLabel">Joint torque used</span><span class="rx-val" id="rxMain">–</span></div>
+          <div class="rx-bar"><div class="rx-fill" id="rxFill"></div></div>
+          <div class="rx-note" id="rxNote">Highest of the 14 joints</div>
+          <div class="rx-row"><span>Rotation error</span><span class="rx-val" id="rxRotation">–</span></div>
+          <div class="rx-row hidden" id="rxLoadRow"><span title="The controller is told 2 kg; the rest is what its observer finds">Block mass, estimated</span><span class="rx-val" id="rxLoad">–</span></div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <button class="cam-btn active" data-cam="hero">Overview</button>
+        <button class="cam-btn" data-cam="ee">Close-up</button>
+        <button class="cam-btn" data-cam="top">Top</button>
+        <button class="cam-btn hidden" data-cam="path" id="camPathBtn">Path</button>
+        <button class="cam-btn hidden" data-cam="operator" id="camOperatorBtn" title="From behind the arms, for driving">Operator</button>
+        <span class="hud-divider"></span>
+        <button class="cam-btn push-btn" id="btnPushMode" data-live title="Drag the block to push it (or hold Ctrl / &#8984; and drag)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5V4.5a1.5 1.5 0 0 1 3 0V10m0-3.5a1.5 1.5 0 0 1 3 0V14c0 3.9-2.6 7-6.5 7-2.6 0-4.3-1.2-5.6-3.3L3.6 13.6a1.5 1.5 0 0 1 2.5-1.6L9 15"/></svg>
+          <span class="btn-lbl">Push</span>
+        </button>
+        <button class="cam-btn icon-btn" id="btnShare" title="Copy a link to this exact view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+          <span class="btn-lbl">Link</span>
+        </button>
+      </div>
+      <div class="toast hidden" id="toast" role="status"></div>
+      <div class="notice hidden" id="notice" role="status"></div>
+
+      <div class="push-hint" id="pushHint" data-live>Hold <kbd>Ctrl</kbd> / <kbd>&#8984;</kbd> and drag the block to push it</div>
+      <div class="force-label hidden" id="forceLabel">0.0 N</div>
+
+      <div class="teleop-hud hidden" id="teleopHud">
+        <div class="teleop-hud-head">
+          <span class="teleop-badge" id="teleopBadge">Keyboard</span>
+          <span class="teleop-pill" id="teleopTargetPill">KUKA</span>
+          <span class="teleop-pill" id="teleopGearPill">6 cm/s</span>
+          <span class="teleop-pill hidden" id="teleopStatusPill">HOMING</span>
+        </div>
+        <div class="teleop-key-grid">
+          <div class="key-cluster">
+            <div class="key-row">
+              <button class="keycap" data-key="KeyQ" title="Down">Q</button>
+              <button class="keycap" data-key="KeyW" title="Forward">W</button>
+              <button class="keycap" data-key="KeyE" title="Up">E</button>
+            </div>
+            <div class="key-row">
+              <button class="keycap" data-key="KeyA" title="Left">A</button>
+              <button class="keycap" data-key="KeyS" title="Backward">S</button>
+              <button class="keycap" data-key="KeyD" title="Right">D</button>
+            </div>
+            <div class="cluster-lbl">Move</div>
+          </div>
+          <div class="key-cluster">
+            <div class="key-row">
+              <button class="keycap" data-key="KeyU" title="Roll left">U</button>
+              <button class="keycap" data-key="KeyI" title="Pitch forward">I</button>
+              <button class="keycap" data-key="KeyO" title="Roll right">O</button>
+            </div>
+            <div class="key-row">
+              <button class="keycap" data-key="KeyJ" title="Yaw left">J</button>
+              <button class="keycap" data-key="KeyK" title="Pitch back">K</button>
+              <button class="keycap" data-key="KeyL" title="Yaw right">L</button>
+            </div>
+            <div class="cluster-lbl">Rotate</div>
+          </div>
+        </div>
+        <div class="teleop-foot">R home · Space brake · Shift slow · Tab exit</div>
+      </div>
+
+      <div class="player hidden" id="player">
+        <button id="replayPlay" aria-label="Play or pause">
+          <svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.800 6z"/></svg>
+          <svg class="pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+        </button>
+        <input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Time" />
+        <span id="scrubTime"></span>
+      </div>
+
+      <div class="loading-banner" id="loadingBanner">
+        <div class="load-poster" id="loadPoster"></div>
+        <div class="load-card">
+          <div class="spinner"></div>
+          <div id="loadingText">Loading simulation…</div>
+          <div class="load-progress-track">
+            <div class="load-progress-fill" id="loadBarFill"></div>
+          </div>
+          <div class="load-progress-meta" id="loadProgressMeta"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <section class="card intro">
+        <h2 id="demoTitle">Still Block</h2>
+        <p class="desc-text" id="demoDesc"></p>
+      </section>
+
+      <section class="card" data-live>
+        <div class="field">
+          <span class="field-label">Base motion</span>
+          <div class="seg" id="segBase">
+            <button data-mode="still">Still</button>
+            <button data-mode="wave" class="active">Sea wave</button>
+            <button data-mode="manual">Manual</button>
+          </div>
+          <p class="hint" id="teleopHint"></p>
+          <div class="sm-row hidden" id="rowSpaceMouse">
+            <span class="sm-status"><i class="sm-dot" aria-hidden="true"></i><span id="smText">SpaceMouse</span></span>
+            <button class="btn sm-btn" id="btnSpaceMouse" type="button">Connect</button>
+          </div>
+        </div>
+        <div id="taskControls">
+          <div class="control-row" id="rowPath">
+            <label for="selTask">Path</label>
+            <select id="selTask">
+              <option value="figure8">Figure-8</option>
+              <option value="circle">Circle</option>
+              <option value="circle_roll">Circle with roll</option>
+              <option value="circle_xy">Horizontal circle</option>
+            </select>
+          </div>
+          <div class="control-row" id="rowMass">
+            <label for="rngMass" title="The controller always assumes 2 kg">Block mass</label>
+            <input type="range" id="rngMass" min="1" max="5" step="0.5" value="5" />
+            <span class="val" id="valMass">5 kg</span>
+          </div>
+          <div class="control-row" id="rowSqueeze">
+            <label for="rngSqueeze">Squeeze force</label>
+            <input type="range" id="rngSqueeze" min="20" max="50" step="5" value="30" />
+            <span class="val" id="valSqueeze">30 N</span>
+          </div>
+          <div class="field">
+            <span class="field-label">Block</span>
+            <div class="seg" id="segBlock">
+              <button data-mode="auto" class="active">Automatic</button>
+              <button data-mode="manual">Manual</button>
+            </div>
+            <p class="hint" id="blockHint"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn impulse" data-push="x">Push base X</button>
+            <button class="btn impulse" data-push="y">Push base Y</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnPlayPause">Pause</button>
+          <button class="btn" id="btnReset">Reset</button>
+        </div>
+        <p class="hint warn" id="enduranceHint"></p>
+      </section>
+
+      <section class="card" data-results>
+        <div class="metric-grid" id="runFigures"></div>
+        <div class="btn-row">
+          <button class="btn" id="openFile" title="A .darp.gz replay file; it can also be dropped on the 3D view">Open file…</button>
+          <a class="btn" id="download" download>Download</a>
+          <input type="file" id="file" class="hidden" accept=".gz,.darp" />
+        </div>
+        <p class="source" id="runSource"></p>
+      </section>
+
+      <section class="card">
+        <h3 id="chart1Title">Block error (mm)</h3>
+        <canvas class="chart" id="chart1"></canvas>
+        <div class="chart-legend" id="chart1Legend"><span><i class="dot" style="background:var(--accent)"></i>Error</span><span><i class="dash" style="color:#a1a1a6"></i>RMSE</span></div>
+      </section>
+
+      <section class="card" data-results>
+        <input type="search" class="search" id="search" placeholder="Search results" aria-label="Search results" />
+        <div id="library"></div>
+      </section>
+
+      <details class="card advanced" id="advancedCard">
+        <summary>Advanced</summary>
+
+        <div class="adv-group">
+          <div class="adv-title">Playback</div>
+          <div class="control-row">
+            <label for="selSpeed">Speed</label>
+            <select id="selSpeed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div class="btn-row" data-live><button class="btn" id="btnStep">Step 10 ms</button></div>
+        </div>
+
+        <div class="adv-group" data-live>
+          <div class="adv-title">Controller</div>
+          <div class="control-row">
+            <label for="selController">Method</label>
+            <select id="selController">
+              <option value="coupled_sensorless">Ours, no force sensors</option>
+              <option value="coupled_wrist_ft">Ours, wrist force sensors</option>
+              <option value="coupled_static">Assumes a fixed base</option>
+              <option value="decentralized_full">Two separate controllers</option>
+              <option value="decentralized_static">Separate and fixed base</option>
+            </select>
+          </div>
+          <p class="hint" id="sensingHint"></p>
+        </div>
+
+        <div class="adv-group" data-live>
+          <div class="adv-title">Base</div>
+          <div class="control-row">
+            <label for="selMount">Arms stand on</label>
+            <select id="selMount">
+              <option value="kuka">KUKA robot</option>
+              <option value="torso">One moving base</option>
+              <option value="split">Two separate bases</option>
+            </select>
+          </div>
+          <div class="control-row" id="rowAmplitude">
+            <label for="rngScale">Wave amplitude</label>
+            <input type="range" id="rngScale" min="0" max="1" step="0.05" value="1" />
+            <span class="val" id="valScale">100%</span>
+          </div>
+          <div class="control-row">
+            <label for="selTeleopGear" title="For the keyboard and the SpaceMouse">Manual speed</label>
+            <select id="selTeleopGear">
+              <option value="0.15">Fine, 3 cm/s</option>
+              <option value="0.3" selected>Normal, 6 cm/s</option>
+              <option value="0.5">Fast, 10 cm/s</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label class="toggle"><input type="checkbox" id="chkCameraFrame" checked /> Move relative to camera</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnTeleopHome" title="Return to home (R)">Home</button>
+            <button class="btn" id="btnTeleopBrake" title="Brake (Space)">Brake</button>
+          </div>
+        </div>
+
+        <div class="adv-group">
+          <div class="adv-title">Display</div>
+          <div class="control-row">
+            <label class="toggle"><input type="checkbox" data-show="path" checked /> Reference path &amp; target</label>
+          </div>
+          <div class="control-row">
+            <label class="toggle"><input type="checkbox" data-show="base" checked /> Base trail</label>
+          </div>
+          <div class="control-row">
+            <label class="toggle"><input type="checkbox" data-show="frames" checked /> Pose frames</label>
+          </div>
+          <div class="control-row" data-live>
+            <label class="toggle"><input type="checkbox" data-show="force" checked /> Force vectors</label>
+          </div>
+        </div>
+
+        <div class="adv-group">
+          <div class="adv-title">Rotation error (°)</div>
+          <canvas class="chart" id="chartRotation"></canvas>
+          <div class="adv-title" id="chartForceTitle">Internal force (N)</div>
+          <canvas class="chart" id="chartForce"></canvas>
+        </div>
+
+        <div class="adv-group" data-live>
+          <div class="adv-title">Telemetry</div>
+          <div class="metric-grid" id="metricGrid"></div>
+        </div>
+
+        <div class="adv-group" data-live>
+          <div class="adv-title">Joint torques (N&middot;m)</div>
+          <canvas class="chart tall" id="chartTorque"></canvas>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <dialog class="media" id="media"><button class="btn" id="mediaClose">Close</button><div id="mediaBody"></div><p id="mediaTitle"></p></dialog>
+
+  <div class="tour hidden" id="tour" role="dialog" aria-live="polite">
+    <div class="tour-ring" id="tourRing"></div>
+    <div class="tour-card" id="tourCard">
+      <div class="tour-text" id="tourText"></div>
+      <div class="tour-foot">
+        <span class="tour-step" id="tourStep"></span>
+        <button class="tour-btn" id="tourSkip">Skip</button>
+        <button class="tour-btn primary" id="tourNext">Next</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -5,7 +5,9 @@ const FRAME_MS = 15, MAX_BATCH = 40;
 // The page resends the axes while they are not zero; without news for this long they count as released.
 const INPUT_TIMEOUT_MS = 300;
 let Module, session, settings, running = false, ended = true, speed = 1;
-let lastInput = 0, driven = -1;
+let lastInput = 0, driven = -1, push = null;
+// A push of the base: full speed (0.2 m/s) for PUSH_S, then back home.
+const PUSH_S = 0.3, PUSH_HOME_S = 0.45;
 
 function guard(work) {
   try { return work(); } catch (error) {
@@ -54,14 +56,38 @@ function reset(next) {
   guard(() => session.reset({ scene, task, base, controller, payloadMass, squeeze }));
   ended = false;
   driven = -1;
+  push = null;
   const path = session.referencePath(task === 'hold' ? 0 : 240);
   postMessage({ type: 'scene', bodies: session.bodyNames(), geoms: session.geoms(), path, settings });
   frame(0);
 }
 function frame(rate) {
   const positions = session.positions().slice(), quaternions = session.quaternions().slice(), history = session.takeHistory();
-  postMessage({ type: 'frame', positions, quaternions, history, telemetry: session.telemetry(), rate },
+  postMessage({ type: 'frame', positions, quaternions, history, telemetry: session.telemetry(), torque: session.checkRow().slice(13, 27), rate },
     [positions.buffer, quaternions.buffer, history.buffer]);
+}
+
+function pushBase() {
+  const now = session.telemetry().time, age = push.start == null ? 0 : now - push.start, axes = [0, 0, 0, 0, 0, 0];
+  if (push.start == null) {
+    if (!session.telemetry().teleopReady) return;
+    push.start = now;
+    axes[push.axis] = push.sign;
+    session.setTeleopSpeed(1);
+    session.setTeleop(1, ...axes);
+  } else if (age >= PUSH_HOME_S) {
+    session.homeTeleop(1);
+    push = null;
+  } else if (age >= PUSH_S) session.setTeleop(1, ...axes);
+}
+function advance(steps) {
+  if (push) pushBase();
+  const alive = session.stepBatch(steps);
+  if (!alive) {
+    ended = true;
+    postMessage({ type: 'ended', reason: session.error(), time: session.telemetry().time });
+  }
+  return alive;
 }
 
 let clock = performance.now(), debt = 0, rate = 0, simulated = 0, since = clock;
@@ -78,14 +104,10 @@ function tick() {
     session.setTeleop(driven, 0, 0, 0, 0, 0, 0);
     driven = -1;
   }
-  const alive = session.stepBatch(steps);
+  advance(steps);
   simulated += steps;
   if (now - since > 500) { rate = simulated / (now - since); simulated = 0; since = now; }
   frame(rate);
-  if (!alive) {
-    ended = true;
-    postMessage({ type: 'ended', reason: session.error(), time: session.telemetry().time });
-  }
 }
 
 const actions = {
@@ -95,11 +117,18 @@ const actions = {
   wave: (m) => session.setWaveAmplitude(m.amplitude),
   // target: 0 the object reference, 1 the base; axes in the world.
   teleop: (m) => {
+    if (push && m.target === 1) push = null;
     if (driven >= 0 && driven !== m.target) session.setTeleop(driven, 0, 0, 0, 0, 0, 0);
     session.setTeleopSpeed(m.speed);
     session.setTeleop(m.target, ...m.axes);
     driven = m.axes.some((v) => v !== 0) ? m.target : -1;
     lastInput = performance.now();
+  },
+  push: (m) => { if (!push) push = { axis: m.axis, sign: m.sign, start: null }; },
+  // Forward by hand: one step of 10 ms, or a recorder's step (answered with captureDone).
+  step: (m) => {
+    if (!ended) { advance(m.steps); frame(0); }
+    if (m.id) postMessage({ type: 'captureDone', id: m.id });
   },
   home: (m) => session.homeTeleop(m.target),
   brake: (m) => session.brakeTeleop(m.target),
