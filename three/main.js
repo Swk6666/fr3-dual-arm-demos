@@ -473,7 +473,7 @@ function renderLibrary() {
   for (const [group, items] of groups) {
     nodes.push(create('div', { className: 'lib-group', textContent: group }));
     for (const item of items) {
-      const button = create('button', { className: `lib-item${item === run.item ? ' active' : ''}`, onclick: () => openItem(item) }), text = create('div', { textContent: item.title });
+      const button = create('button', { className: `lib-item${item === run.item ? ' active' : ''}`, onclick: () => openItem(item), item }), text = create('div', { textContent: item.title });
       const detail = item.kind === 'run' ? (item.ended ? `Ended at ${item.duration_s.toFixed(1)} s` : `${item.duration_s.toFixed(0)} s`) : item.kind === 'video' ? 'Video' : 'Figure';
       text.append(create('small', { textContent: detail, className: item.ended ? 'ended' : '' }));
       if (item.poster) button.append(create('img', { src: `../library/${item.poster}`, alt: '', loading: 'lazy' }));
@@ -490,11 +490,14 @@ $('search').oninput = renderLibrary;
 let opening = 0;
 async function openItem(item) {
   if (item.kind !== 'run') { openMedia(item); return; }
+  const turn = ++opening;
+  all('.lib-item').forEach((b) => b.classList.toggle('active', b.item === item));
   try {
     const response = await fetch(`../library/${item.file}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    await showReplay(await Replay.parse(await response.arrayBuffer()), item);
-  } catch (error) { toast(`Could not open “${item.title}”: ${error.message}`); }
+    const replay = await Replay.parse(await response.arrayBuffer());
+    if (turn === opening) await showReplay(replay, item);   // else another result or demo was chosen meanwhile
+  } catch (error) { if (turn === opening) toast(`Could not open “${item.title}”: ${error.message}`); }
 }
 const optionText = (id, value) => all('option', $(id)).find((o) => o.value === value)?.textContent;
 const BASES = { kuka_wave: 'KUKA, sea wave', kuka_static: 'KUKA, still', static: 'Fixed', shared_wave: 'One base, sea wave', independent_waves: 'Two bases, sea wave' };
@@ -601,6 +604,7 @@ function load() {
 }
 function selectDemo(id, overrides = {}) {
   demo = id;
+  opening++;   // a result still on its way is no longer wanted
   const { task, motion, mass, scene = 'weld' } = DEMOS[id];
   Object.assign(state, { task, motion, mass, scene, squeeze: 30, block: 'auto' }, overrides);
   if (state.motion !== 'manual') lastMotion = state.motion;
