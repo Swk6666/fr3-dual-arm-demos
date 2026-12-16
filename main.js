@@ -65,7 +65,7 @@ function forceChart(charts, scene) {
 const worker = new Worker('./sim_worker.js', { type: 'module' });
 const send = (type, data = {}) => worker.postMessage({ type, ...data });
 const SELECTS = ['task', 'base', 'controller', 'scene'];
-const DEFAULTS = { scene: 'weld', task: 'hold', base: 'kuka_wave', controller: 'coupled_wrist_ft' };
+const DEFAULTS = { scene: 'weld', task: 'hold', base: 'kuka_wave', controller: 'coupled_sensorless' };
 for (const name of SELECTS) {
   const asked = query.get(name);
   $(name).value = all('option', $(name)).some((o) => o.value === asked) ? asked : DEFAULTS[name];
@@ -78,8 +78,10 @@ const settings = () => ({
 let endurance = null, target = 0;   // target: 0 the block, 1 the base
 function describeSettings() {
   const s = settings(), pinch = s.scene === 'friction_pinch';
+  // A rigid grasp fixes the hands to the block; a grasp that can slip needs its own sensors on each hand.
+  $('sensingHint').textContent = `Sensors: motion capture and an IMU on the block${pinch ? ' and on each hand' : ''}, fused by a Kalman filter, and the arms’ joint sensors${s.controller === 'coupled_wrist_ft' ? ', plus a force sensor in each wrist' : ''}.`;
   // tools/check_teleop.mjs: with the other settings most full-stroke runs end within a minute.
-  $('driveHint').textContent = s.scene === 'weld' && s.controller === 'coupled_wrist_ft' ? '' : 'Driving is dependable with the rigid grasp and wrist force sensors. With these settings a hard push can end the run.';
+  $('driveHint').textContent = s.scene === 'weld' && ['coupled_sensorless', 'coupled_wrist_ft'].includes(s.controller) ? '' : 'Driving is dependable with the rigid grasp and one of the first two controllers. With these settings a hard push can end the run.';
   const kuka = s.base.startsWith('kuka');
   $('targetBase').textContent = kuka ? 'KUKA' : 'Base';
   $('targetHint').textContent = !target ? 'Moves the commanded pose of the block, up to 7–10 cm and 12° away. Both arms follow.'

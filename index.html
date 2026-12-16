@@ -73,10 +73,11 @@
             <option value="kuka_wave">On a KUKA, sea wave</option><option value="kuka_static">On a KUKA, holding still</option>
             <option value="static">Fixed</option><option value="shared_wave">Sea wave, shared torso</option><option value="independent_waves">Sea wave, separate bases</option></select></label>
           <label class="row"><span>Controller</span><select id="controller">
-            <option value="coupled_wrist_ft">Coupled, wrist force sensors</option><option value="coupled_sensorless">Coupled, sensorless</option>
+            <option value="coupled_sensorless">Coupled, no force sensors</option><option value="coupled_wrist_ft">Coupled, wrist force sensors</option>
             <option value="coupled_static">Coupled, assumes a fixed base</option><option value="decentralized_full">Two separate controllers</option>
             <option value="decentralized_static">Separate, assume a fixed base</option></select></label>
           <label class="row"><span>Grasp</span><select id="scene"><option value="weld">Rigid</option><option value="friction_pinch">Friction only</option></select></label>
+          <p class="hint" id="sensingHint"></p>
           <p class="note" id="endurance"></p>
           <div class="buttons"><button id="pause">Pause</button><button id="reset">Restart</button></div>
         </section>
