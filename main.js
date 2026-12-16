@@ -65,7 +65,7 @@ function forceChart(charts, scene) {
 const worker = new Worker('./sim_worker.js', { type: 'module' });
 const send = (type, data = {}) => worker.postMessage({ type, ...data });
 const SELECTS = ['task', 'base', 'controller', 'scene'];
-const DEFAULTS = { scene: 'weld', task: 'hold', base: 'shared_wave', controller: 'coupled_wrist_ft' };
+const DEFAULTS = { scene: 'weld', task: 'hold', base: 'kuka_wave', controller: 'coupled_wrist_ft' };
 for (const name of SELECTS) {
   const asked = query.get(name);
   $(name).value = all('option', $(name)).some((o) => o.value === asked) ? asked : DEFAULTS[name];
@@ -75,16 +75,20 @@ const settings = () => ({
   ...Object.fromEntries(SELECTS.map((name) => [name, $(name).value])),
   payloadMass: Number($('mass').value), squeeze: Number($('squeeze').value), waveAmplitude: Number($('wave').value),
 });
-let endurance = null;
+let endurance = null, target = 0;   // target: 0 the block, 1 the base
 function describeSettings() {
   const s = settings(), pinch = s.scene === 'friction_pinch';
   // tools/check_teleop.mjs: with the other settings most full-stroke runs end within a minute.
   $('driveHint').textContent = s.scene === 'weld' && s.controller === 'coupled_wrist_ft' ? '' : 'Driving is dependable with the rigid grasp and wrist force sensors. With these settings a hard push can end the run.';
+  const kuka = s.base.startsWith('kuka');
+  $('targetBase').textContent = kuka ? 'KUKA' : 'Base';
+  $('targetHint').textContent = !target ? 'Moves the commanded pose of the block, up to 7–10 cm and 12° away. Both arms follow.'
+    : `Moves ${kuka ? 'the KUKA, and with it the arms' : 'the base under the arms'}, up to 7–8 cm and 8° away. The controller should keep the block where it is.`;
   $('waveValue').textContent = `${Math.round(100 * s.waveAmplitude)}%`;
   $('massValue').textContent = `${s.payloadMass} kg`;
   $('squeezeValue').textContent = `${s.squeeze} N`;
   $('squeezeRow').classList.toggle('hidden', !pinch);
-  const run = s.payloadMass === 2 && (s.waveAmplitude === 1 || s.base === 'static') && (!pinch || s.squeeze === 30)
+  const run = s.payloadMass === 2 && (s.waveAmplitude === 1 || s.base.endsWith('static')) && (!pinch || s.squeeze === 30)
     && endurance?.runs.find((r) => SELECTS.every((name) => r[name] === s[name]));
   if (!run) $('endurance').textContent = '';
   else if (run.ended) $('endurance').textContent = `In our test this setting lost the block after ${run.completed_s.toFixed(run.completed_s < 10 ? 1 : 0)} s. The page restarts by itself when that happens.`;
@@ -112,7 +116,7 @@ $('pause').onclick = () => setPaused(!live.paused);
 $('reset').onclick = restart;
 document.addEventListener('visibilitychange', () => setPaused(live.paused));
 
-const download = { wasm: [0, 6.2e6], wave: [0, 1.5e6], gru: [0, 0.8e6], glb: [0, 0.8e6], hdr: [0, 0.4e6] };
+const download = { wasm: [0, 6.2e6], wave: [0, 1.5e6], gru: [0, 0.8e6], fr3: [0, 0.8e6], hdr: [0, 0.4e6] };
 function progress(key, loaded, total) {
   if (total) download[key][1] = Math.max(total, loaded);
   download[key][0] = Math.min(loaded, download[key][1]);
@@ -120,6 +124,11 @@ function progress(key, loaded, total) {
   $('loadingBar').style.width = `${100 * done / size}%`;
 }
 const assets = viewer.load(progress);
+const needKuka = (bodies) => (bodies.includes('kuka_link1') ? viewer.kuka() : null);
+if ($('base').value.startsWith('kuka')) {   // at the same time as the rest
+  download.kuka = [0, 3.5e6];
+  viewer.kuka(progress).catch(() => {});
+}
 assets.catch((error) => fatal(`The robot model could not be loaded (${error.message ?? error}).`));
 fetch('./assets/endurance.json').then((r) => r.json()).then((data) => { endurance = data; describeSettings(); }).catch(() => {});
 
@@ -136,7 +145,10 @@ worker.onmessage = async ({ data }) => {
   if (data.type === 'progress') progress(data.key, data.loaded, data.total);
   else if (data.type === 'fatal') fatal(`The simulation stopped: ${data.message}`);
   else if (data.type === 'scene') {
+    live.next = data;
     await assets;
+    await needKuka(data.bodies);
+    if (live.next !== data) return;   // the settings changed again while the KUKA was loading
     live.scene = data;
     showLiveScene();
     $('loading').classList.add('hidden');
@@ -168,7 +180,7 @@ const explain = (reason) => REASONS.find(([pattern]) => pattern.test(reason))?.[
 
 // ---------- Operator input ----------
 const keys = new Set();
-let pointerKey = null, shift = false, target = 0, sentZero = true;
+let pointerKey = null, shift = false, sentZero = true;
 const KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyQ', 'KeyE', 'KeyI', 'KeyK', 'KeyJ', 'KeyL', 'KeyU', 'KeyO'];
 const caps = all('kbd[data-key]');
 const spacemouse = new SpaceMouse(syncDevice, () => { if (mode === 'live') send('home', { target }); });
@@ -186,8 +198,7 @@ $('deviceButton').onclick = () => (spacemouse.device ? spacemouse.disconnect() :
 function setTarget(next) {
   target = next;
   all('[data-target]').forEach((b) => b.classList.toggle('active', Number(b.dataset.target) === target));
-  $('targetHint').textContent = target ? 'Moves the base under the arms. The controller should keep the block where it is.'
-    : 'Moves the commanded pose of the block, up to 7–10 cm and 12° away. Both arms follow.';
+  describeSettings();
 }
 all('[data-target]').forEach((b) => { b.onclick = () => setTarget(Number(b.dataset.target)); });
 setTarget(query.get('drive') === 'base' ? 1 : 0);
@@ -294,6 +305,7 @@ function renderLibrary() {
 }
 $('search').oninput = renderLibrary;
 
+let opening = 0;
 async function openItem(item) {
   if (item.kind !== 'run') { openMedia(item); return; }
   try {
@@ -304,7 +316,10 @@ async function openItem(item) {
   } catch (error) { toast(`Could not open “${item.title}”: ${error.message}`); }
 }
 async function showReplay(replay, item = null) {
+  const turn = ++opening;
   await assets;
+  await needKuka(replay.header.bodies);
+  if (turn !== opening) return;   // another result was opened meanwhile
   Object.assign(run, { replay, item, time: 0, playing: true, hold: 0 });
   setMode('results');
   const h = replay.header, m = h.metrics ?? {};
@@ -403,7 +418,7 @@ $('share').onclick = async () => {
 
 function drawLive(now) {
   const t = live.telemetry;
-  if (live.frame) {
+  if (live.frame && live.frame.positions.length === 3 * live.scene?.bodies.length) {   // else the scene is still loading
     viewer.setPoses(live.frame.positions, live.frame.quaternions, { position: t.referencePosition, quaternion: t.referenceQuaternion });
     viewer.setPull(t.pulling ? t.pullPoint : null, t.pullForce);
   }
@@ -481,7 +496,7 @@ function loop(now) {
   viewer.render();
 }
 
-if (CAMERAS[query.get('camera')]) viewer.setCamera(query.get('camera'), false);
+if (CAMERAS.includes(query.get('camera'))) viewer.setCamera(query.get('camera'), false);
 if (query.get('panel') === '0') togglePanel();
 syncDevice();
 restart();

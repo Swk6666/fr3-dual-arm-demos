@@ -65,11 +65,12 @@
       <div data-view="live" class="view">
         <section class="card">
           <h2>Live simulation</h2>
-          <p>Two FR3 arms hold one block while their base moves. Physics, sensors, joint friction and controller run in your browser.</p>
+          <p>Two FR3 arms hold one block while the KUKA robot or base that carries them moves. Physics, sensors, joint friction and controller run in your browser.</p>
           <label class="row"><span>Object motion</span><select id="task">
             <option value="hold">Hold still</option><option value="circle">Circle</option><option value="figure8">Figure eight</option>
             <option value="circle_roll">Circle with roll</option><option value="circle_xy">Horizontal circle</option></select></label>
-          <label class="row"><span>Base motion</span><select id="base">
+          <label class="row"><span>Base</span><select id="base">
+            <option value="kuka_wave">On a KUKA, sea wave</option><option value="kuka_static">On a KUKA, holding still</option>
             <option value="static">Fixed</option><option value="shared_wave">Sea wave, shared torso</option><option value="independent_waves">Sea wave, separate bases</option></select></label>
           <label class="row"><span>Controller</span><select id="controller">
             <option value="coupled_wrist_ft">Coupled, wrist force sensors</option><option value="coupled_sensorless">Coupled, sensorless</option>
@@ -81,7 +82,7 @@
         </section>
         <section class="card">
           <h3>Drive it yourself</h3>
-          <div class="seg" id="target" role="group" aria-label="What to drive"><button data-target="0" class="active">Object</button><button data-target="1">Base</button></div>
+          <div class="seg" id="target" role="group" aria-label="What to drive"><button data-target="0" class="active">Object</button><button data-target="1" id="targetBase">Base</button></div>
           <p class="hint" id="targetHint"></p>
           <p class="note" id="driveHint"></p>
           <div class="device" id="device"><i></i><span id="deviceName">SpaceMouse</span><button id="deviceButton">Connect</button></div>

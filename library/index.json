@@ -238,6 +238,90 @@
    "file": "media/fig5-scene-render.png",
    "added": "2026-12-15",
    "poster": "media/fig5-scene-render.poster.jpg"
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-circ-ft",
+   "kind": "run",
+   "title": "Circle, KUKA with sea wave, wrist force sensors",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-circ-ft.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 0.7458873596727659
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-circ-sens",
+   "kind": "run",
+   "title": "Circle, KUKA with sea wave, sensorless",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-circ-sens.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 1.026097823130384
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-fig8-ft",
+   "kind": "run",
+   "title": "Figure eight, KUKA with sea wave, wrist force sensors",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-fig8-ft.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 0.7745928100417256
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-hold-ft",
+   "kind": "run",
+   "title": "Hold still, KUKA with sea wave, wrist force sensors",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-hold-ft.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 0.7713100366752884
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-hold-sens",
+   "kind": "run",
+   "title": "Hold still, KUKA with sea wave, sensorless",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-hold-sens.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 1.082344176133913
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-pinch-h-ft",
+   "kind": "run",
+   "title": "Hold still, KUKA with sea wave, wrist force sensors, friction grasp",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-pinch-h-ft.darp.gz",
+   "added": "2026-12-16",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 0.9719391433641013
+  },
+  {
+   "id": "suite-20261215-kuka-f-kuka-static-hold",
+   "kind": "run",
+   "title": "Hold still, KUKA holding still, sensorless",
+   "group": "On the KUKA",
+   "note": "",
+   "file": "runs/suite-20261215-kuka-f-kuka-static-hold.darp.gz",
+   "added": "2026-12-15",
+   "duration_s": 17.999999999999016,
+   "ended": false,
+   "rmse_mm": 0.7729986120492678
   }
  ]
 }

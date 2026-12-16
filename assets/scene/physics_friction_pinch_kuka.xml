@@ -1,0 +1,136 @@
+<mujoco model="dual_arm_fr3_cooperative"><compiler angle="radian" autolimits="true" /><option timestep="0.001" integrator="implicitfast" gravity="0 0 -9.81" jacobian="dense" iterations="100" noslip_iterations="5"><flag filterparent="disable" /></option><visual><headlight ambient="0.42 0.42 0.42" diffuse="0.8 0.8 0.8" specular="0.15 0.15 0.15" /><rgba fog="1 1 1 1" /><global offwidth="1920" offheight="1080" /><quality shadowsize="2048" /></visual><default><default class="fr3"><joint damping="0.21" armature="0.195" frictionloss="1.137" /><default class="visual"><geom type="mesh" group="2" contype="0" conaffinity="0" /></default><default class="collision"><geom type="mesh" group="3" mass="0" density="0" /></default><site size="0.001" rgba="0.5 0.5 0.5 0.3" group="4" /></default></default><asset><material name="grid" texrepeat="8 8" texuniform="true" reflectance="0.08" /><material name="block_mat" rgba="0.90 0.42 0.14 1.0" specular="0.25" shininess="0.3" /><material name="block_stripe" rgba="0.15 0.22 0.32 1.0" specular="0.3" shininess="0.3" /><material name="base_mat" rgba="0.25 0.30 0.38 1.0" specular="0.2" shininess="0.2" /><material name="black" rgba=".2 .2 .2 1" />
+    <material name="white" rgba="1 1 1 1" />
+    <material name="red" rgba="1 0.072272 0.039546 1" />
+    <material name="gray" rgba="0.863156 0.863156 0.863157 1" />
+    <material name="button_green" rgba="0.102241 0.571125 0.102242 1" />
+    <material name="button_red" rgba="0.520996 0.008023 0.013702 1" />
+    <material name="button_blue" rgba="0.024157 0.445201 0.737911 1" />
+    </asset><worldbody><light name="key_light" directional="true" pos="1.5 -1.5 3.5" dir="-0.3 0.3 -1.0" diffuse="0.85 0.85 0.85" /><light name="fill_light" directional="true" pos="-1.5 1.5 2.5" dir="0.3 -0.3 -1.0" diffuse="0.45 0.45 0.50" /><camera name="overview" mode="fixed" pos="1.75 -1.35 1.85" xyaxes="0.62 0.78 0.0 -0.28 0.22 0.93" /><camera name="front" mode="fixed" pos="1.95 0.0 1.40" xyaxes="0.0 1.0 0.0 -0.15 0.0 0.99" /><geom name="floor" type="plane" pos="0 0 0" size="10 10 0.1" material="grid" contype="1" conaffinity="1" /><body name="main_base" pos="0 0 0" quat="1 0 0 0">
+      <body name="digui" pos="-1.1895     -0.56500047  0.19499977" quat="-2.59736365e-06  2.59734136e-06  7.07109160e-01  7.07104840e-01">
+        <body name="kuka" pos="0 .1 0" quat="0.707107 -0.707107 0 0">
+          <body name="kuka_link1" pos="0 0 0.37" quat="0.492445 0 0 -0.870344">
+            <inertial pos="0.0094113 -0.038043 0.39655" quat="0.578912 0.423468 0.49509 0.490329" mass="19.948" diaginertia="0.227491 0.191831 0.135318" />
+            <joint name="kuka_joint1" pos="0 0 0" axis="0 0 1" damping="10.0" armature="1" range="-3.14 3.14" />
+            <body name="kuka_link2" pos="0.33 0.019 0.4194" quat="0.993572 0 -0.113202 0">
+              <inertial pos="-0.0016866 -0.21706 0.41296" quat="0.999258 0.0367133 -0.0019147 0.0115071" mass="96.471" diaginertia="17.6432 17.5375 1.4786" />
+              <joint name="kuka_joint2" pos="0 0 0" axis="0 1 0" damping="10.0" armature="1" range="-3.14 3.14" />
+              <body name="kuka_link3" pos="0 -0.124 1.15" quat="-0.28761 0.287604 0.645976 0.645972">
+                <inertial pos="0.25957 0.16735 0.1066" quat="-0.00786547 0.707053 -0.0128375 0.707" mass="6.3622" diaginertia="0.0413861 0.0412333 0.0125056" />
+                <joint name="kuka_joint3" pos="0 0 0" axis="0 0 1" damping="10.0" armature="1" range="-3.14 3.14" />
+                <body name="kuka_link4" pos="-0.8685 0.115 0.105">
+                  <inertial pos="-0.18467 -5.8245e-06 0.0044926" quat="-0.000470567 0.725456 -0.000519349 0.688268" mass="5.0534" diaginertia="0.0893772 0.088803 0.0122348" />
+                  <joint name="kuka_joint4" pos="0 0 0" axis="1 0 0" damping="5.0" armature="1" range="-3.14 3.14" />
+                  <body name="kuka_link5" pos="-0.3515 0 0.059" quat="0.906309 0 0 0.422616">
+                    <inertial pos="-0.0517652 -4.46545e-05 -0.0251744" quat="0.667039 0.232498 0.231581 0.66886" mass="6.82991" diaginertia="0.085872 0.0730105 0.0421949" />
+                    <joint name="kuka_joint5" pos="0 0 0" axis="0 0 1" damping="5.0" armature="1" range="-3.14 3.14" />
+                    <body name="kuka_link6" pos="-0.17 0 -0.059" quat="-1.26539e-06 -3.44837e-06 0.93879 0.344491">
+                      <inertial pos="0.023222 -7.495e-06 5.0666e-05" quat="0.999993 0.00362114 0.00020819 5.28462e-05" mass="0.57684" diaginertia="0.0013781 0.00076701 0.00076487" />
+                      <joint name="kuka_joint6" pos="0 0 0" axis="1 0 0" damping="5.0" armature="1" range="-3.14 3.14" />
+                      <body name="movement_base" pos="0.25 0 0" quat="0.707107 0 0 0.707107">
+                        <inertial pos="0 0 0" mass="18" diaginertia="2.491 1.831 1.318" />
+                        <site name="movement_base_site" />
+                        <geom type="box" size="0.2 0.2 0.2" rgba="0.90 0.91 0.92 1" contype="0" conaffinity="0" mass="0" name="flange_box" group="2" />
+                        <body name="force_sensor" pos="0 0 0" quat="1 0 0 0">
+                          <site name="attachment_site1" />
+                          <inertial mass="0.045" pos="-0 0 0" diaginertia="0.0001 0.0001 0.0001" />
+                          <geom type="cylinder" size="0.1 0.0143" pos="0 0 0.2143" rgba="0.90 0.91 0.92 1" contype="0" conaffinity="0" mass="0" name="flange_cylinder" group="2" />
+                          <body name="force_sensor_tip" pos="0 0 0.23" quat="0.70710678 0.70710678 0 0">
+                            <inertial mass="1e-6" pos="0 0 0" diaginertia="1e-9 1e-9 1e-9" />
+                            <site name="force_sensor_weld_site" />
+                          <body name="torso_visual_mocap" pos="-0.026633510130414928 -0.16168402784407765 0.37423112013600396" quat="-0.48785759429359826 0.4790307031678287 0.5045711030495202 0.5271930908879477"><inertial pos="0 0 -0.06" mass="12.0" diaginertia="1.2608000000000001 0.08480000000000003 1.3328000000000002" /><geom name="torso_bracket" type="box" material="base_mat" pos="-0.175 0.0 -0.06" size="0.03499999999999999 0.15 0.07" contype="0" conaffinity="0" /><geom name="torso_beam" type="box" pos="0 0 -0.06" size="0.14 0.56 0.04" material="base_mat" contype="0" conaffinity="0" /><body name="L_base_mocap" pos="-0.039999652600000005 0.42000036139999997 -0.029998713199999916" quat="0.5000040399871131 0.4999998799871132 0.49999432998711335 0.5000017499871132"><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-9 1e-9 1e-9" /><geom name="L_base_pedestal" type="cylinder" pos="0 0 -0.035" size="0.11 0.035" material="base_mat" contype="0" conaffinity="0" /><site name="L_base_mocap_site" pos="0 0 0" size="0.005" rgba="0.8 0.2 0.2 0.5" /></body><body name="R_base_mocap" pos="-0.039999652600000005 -0.4199996386 -0.029998713199999916" quat="0.5000040399871131 0.4999998799871132 0.49999432998711335 0.5000017499871132"><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-9 1e-9 1e-9" /><geom name="R_base_pedestal" type="cylinder" pos="0 0 -0.035" size="0.11 0.035" material="base_mat" contype="0" conaffinity="0" /><site name="R_base_mocap_site" pos="0 0 0" size="0.005" rgba="0.8 0.2 0.2 0.5" /></body></body></body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="plat_form" pos="0.7 2.43500106 0.72500196" quat="1 0 0 0">
+        </body>
+    </body>
+  <body name="L_link7" pos="0 0 0" quat="1 0 0 0">
+      <freejoint name="L_freejoint" />
+      <inertial pos="0.00452258 0.00862619 -0.0161633" quat="0.727579 0.0978688 -0.24906 0.63168" mass="0.627143" diaginertia="0.000223836 0.000223642 5.64132e-07" />
+      <site name="L_link7_site" />
+      <site name="L_attachment_site" pos="0 0 0.107" />
+      <body name="L_link6" pos="-0.088 0 0" quat="0.70710678 -0.70710678 0 0">
+        <inertial pos="0.0597131 -0.0410295 -0.0101693" quat="0.621301 0.552665 0.510011 0.220081" mass="1.81704" diaginertia="0.0175039 0.0161123 0.00193529" />
+        <joint name="L_joint7" pos="0.088 0 0" axis="0 1 0" range="-3.0159 3.0159" actuatorfrcrange="-12 12" armature="0" frictionloss="0" damping="0" />
+        <body name="L_link5" pos="0 0 0" quat="0.70710678 -0.70710678 0 0">
+          <inertial pos="-0.00160396 0.0292536 -0.0972966" quat="0.919031 0.125604 0.0751531 -0.366003" mass="2.32712" diaginertia="0.0579335 0.0449144 0.0130634" />
+          <joint name="L_joint6" pos="0 0 0" axis="0 1 0" range="0.5445 4.5169" actuatorfrcrange="-12 12" damping="0" armature="0" frictionloss="0" />
+          <body name="L_link4" pos="0.0825 0 -0.384" quat="0.70710678 0.70710678 0 0">
+            <inertial pos="-0.0459101 0.0630493 -0.00851879" quat="0.438018 0.803311 0.00937812 0.403414" mass="2.6156" diaginertia="0.05139 0.0372717 0.0160047" />
+            <joint name="L_joint5" pos="-0.0825 0.384 0" axis="0 -1 0" range="-2.8065 2.8065" actuatorfrcrange="-12 12" armature="0" frictionloss="0" damping="0" />
+            <body name="L_link3" pos="-0.0825 0 0" quat="0.70710678 -0.70710678 0 0">
+              <inertial pos="0.0407016 -0.00482006 -0.0289731" quat="0.921025 -0.244161 0.155272 0.260745" mass="2.2449" diaginertia="0.0267409 0.0189869 0.0171587" />
+              <joint name="L_joint4" pos="0.0825 0 0" axis="0 1 0" range="-3.0421 -0.1518" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+              <body name="L_link2" pos="0 0 -0.316" quat="0.70710678 -0.70710678 0 0">
+                <inertial pos="0.00318289 -0.0743222 0.00881461" quat="0.502599 0.584437 -0.465998 0.434366" mass="2.93554" diaginertia="0.0629567 0.0411924 0.0246371" />
+                <joint name="L_joint3" pos="0 -0.316 0" axis="0 1 0" range="-2.9007 2.9007" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                <body name="L_link1" pos="0 0 0" quat="0.70710678 0.70710678 0 0">
+                  <inertial pos="4.128e-07 -0.0181251 -0.0386036" quat="0.998098 -0.0605364 0.00380499 0.0110109" mass="2.92747" diaginertia="0.0239286 0.0227246 0.00610634" />
+                  <joint name="L_joint2" pos="0 0 0" axis="0 -1 0" range="-1.7837 1.7837" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                  <body name="L_link0" pos="0 0 -0.333" quat="1 0 0 0">
+                    <joint name="L_joint1" pos="0 0 0.333" axis="0 0 -1" range="-2.7437 2.7437" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                    <inertial pos="-0.0172 0.0004 0.0745" mass="2.3966" diaginertia="0.009 0.0115 0.0085" />
+                    <body name="L_transition_plate" pos="-0.0399996526 0.0000003614 -0.0299987132" quat="0.50000404 0.49999988 0.49999433 0.50000175">
+                      <inertial mass="1" pos="0 0 0" diaginertia="0.01 0.01 0.01" />
+                      <site name="L_transition_plate_site" />
+                    </body>
+                  <body name="L_rotor1" pos="0 0 0.333"><joint name="L_motor1" type="hinge" axis="-0.0 -0.0 1.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+                <body name="L_rotor2" pos="0 0 0"><joint name="L_motor2" type="hinge" axis="-0.0 1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+              <body name="L_rotor3" pos="0 -0.316 0"><joint name="L_motor3" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+            <body name="L_rotor4" pos="0.0825 0 0"><joint name="L_motor4" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+          <body name="L_rotor5" pos="-0.0825 0.384 0"><joint name="L_motor5" type="hinge" axis="-0.0 1.0 -0.0" armature="0.037" limited="false" frictionloss="0.763" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+        <body name="L_rotor6" pos="0 0 0"><joint name="L_motor6" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.037" limited="false" frictionloss="0.44" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+      <body name="L_rotor7" pos="0.088 0 0"><joint name="L_motor7" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.037" limited="false" frictionloss="0.248" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+    <body name="L_wrist_transducer" pos="0 0 0"><site name="L_wrist_ft_site" pos="0 0 0.107" size="0.004" rgba="0 0.8 0.8 0.8" /><body name="L_wrist_pad" pos="0 0 0.129"><inertial pos="0 0 0" mass="0.25" diaginertia="0.002 0.002 0.002" /><geom name="L_adapter_stem" type="cylinder" pos="0 0 -0.015" size="0.028 0.007000000000000006" rgba="0.22 0.25 0.30 1" contype="0" conaffinity="0" mass="0" /><geom name="L_pad_geom" type="box" pos="0 0 0" size="0.045 0.045 0.008" rgba="0.14 0.16 0.19 1" contype="16" conaffinity="16" mass="0" condim="4" friction="1.0 0.030 0.001" solref="0.015 1.2" solimp="0.92 0.98 0.001" /><site name="L_grasp_site" pos="0 0 0.008" size="0.004" rgba="0.1 0.9 0.2 0.8" /></body></body></body>
+    <body name="R_link7" pos="0 0 0" quat="1 0 0 0">
+      <freejoint name="R_freejoint" />
+      <inertial pos="0.00452258 0.00862619 -0.0161633" quat="0.727579 0.0978688 -0.24906 0.63168" mass="0.627143" diaginertia="0.000223836 0.000223642 5.64132e-07" />
+      <site name="R_link7_site" />
+      <site name="R_attachment_site" pos="0 0 0.107" />
+      <body name="R_link6" pos="-0.088 0 0" quat="0.70710678 -0.70710678 0 0">
+        <inertial pos="0.0597131 -0.0410295 -0.0101693" quat="0.621301 0.552665 0.510011 0.220081" mass="1.81704" diaginertia="0.0175039 0.0161123 0.00193529" />
+        <joint name="R_joint7" pos="0.088 0 0" axis="0 1 0" range="-3.0159 3.0159" actuatorfrcrange="-12 12" armature="0" frictionloss="0" damping="0" />
+        <body name="R_link5" pos="0 0 0" quat="0.70710678 -0.70710678 0 0">
+          <inertial pos="-0.00160396 0.0292536 -0.0972966" quat="0.919031 0.125604 0.0751531 -0.366003" mass="2.32712" diaginertia="0.0579335 0.0449144 0.0130634" />
+          <joint name="R_joint6" pos="0 0 0" axis="0 1 0" range="0.5445 4.5169" actuatorfrcrange="-12 12" damping="0" armature="0" frictionloss="0" />
+          <body name="R_link4" pos="0.0825 0 -0.384" quat="0.70710678 0.70710678 0 0">
+            <inertial pos="-0.0459101 0.0630493 -0.00851879" quat="0.438018 0.803311 0.00937812 0.403414" mass="2.6156" diaginertia="0.05139 0.0372717 0.0160047" />
+            <joint name="R_joint5" pos="-0.0825 0.384 0" axis="0 -1 0" range="-2.8065 2.8065" actuatorfrcrange="-12 12" armature="0" frictionloss="0" damping="0" />
+            <body name="R_link3" pos="-0.0825 0 0" quat="0.70710678 -0.70710678 0 0">
+              <inertial pos="0.0407016 -0.00482006 -0.0289731" quat="0.921025 -0.244161 0.155272 0.260745" mass="2.2449" diaginertia="0.0267409 0.0189869 0.0171587" />
+              <joint name="R_joint4" pos="0.0825 0 0" axis="0 1 0" range="-3.0421 -0.1518" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+              <body name="R_link2" pos="0 0 -0.316" quat="0.70710678 -0.70710678 0 0">
+                <inertial pos="0.00318289 -0.0743222 0.00881461" quat="0.502599 0.584437 -0.465998 0.434366" mass="2.93554" diaginertia="0.0629567 0.0411924 0.0246371" />
+                <joint name="R_joint3" pos="0 -0.316 0" axis="0 1 0" range="-2.9007 2.9007" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                <body name="R_link1" pos="0 0 0" quat="0.70710678 0.70710678 0 0">
+                  <inertial pos="4.128e-07 -0.0181251 -0.0386036" quat="0.998098 -0.0605364 0.00380499 0.0110109" mass="2.92747" diaginertia="0.0239286 0.0227246 0.00610634" />
+                  <joint name="R_joint2" pos="0 0 0" axis="0 -1 0" range="-1.7837 1.7837" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                  <body name="R_link0" pos="0 0 -0.333" quat="1 0 0 0">
+                    <joint name="R_joint1" pos="0 0 0.333" axis="0 0 -1" range="-2.7437 2.7437" actuatorfrcrange="-87 87" damping="0" armature="0" frictionloss="0" />
+                    <inertial pos="-0.0172 0.0004 0.0745" mass="2.3966" diaginertia="0.009 0.0115 0.0085" />
+                    <body name="R_transition_plate" pos="-0.0399996526 0.0000003614 -0.0299987132" quat="0.50000404 0.49999988 0.49999433 0.50000175">
+                      <inertial mass="1" pos="0 0 0" diaginertia="0.01 0.01 0.01" />
+                      <site name="R_transition_plate_site" />
+                    </body>
+                  <body name="R_rotor1" pos="0 0 0.333"><joint name="R_motor1" type="hinge" axis="-0.0 -0.0 1.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+                <body name="R_rotor2" pos="0 0 0"><joint name="R_motor2" type="hinge" axis="-0.0 1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+              <body name="R_rotor3" pos="0 -0.316 0"><joint name="R_motor3" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+            <body name="R_rotor4" pos="0.0825 0 0"><joint name="R_motor4" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.0975" limited="false" frictionloss="1.137" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+          <body name="R_rotor5" pos="-0.0825 0.384 0"><joint name="R_motor5" type="hinge" axis="-0.0 1.0 -0.0" armature="0.037" limited="false" frictionloss="0.763" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+        <body name="R_rotor6" pos="0 0 0"><joint name="R_motor6" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.037" limited="false" frictionloss="0.44" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+      <body name="R_rotor7" pos="0.088 0 0"><joint name="R_motor7" type="hinge" axis="-0.0 -1.0 -0.0" armature="0.037" limited="false" frictionloss="0.248" damping="0.21" /><inertial pos="0 0 0" mass="1e-6" diaginertia="1e-10 1e-10 1e-10" /></body></body>
+    <body name="R_wrist_transducer" pos="0 0 0"><site name="R_wrist_ft_site" pos="0 0 0.107" size="0.004" rgba="0 0.8 0.8 0.8" /><body name="R_wrist_pad" pos="0 0 0.129"><inertial pos="0 0 0" mass="0.25" diaginertia="0.002 0.002 0.002" /><geom name="R_adapter_stem" type="cylinder" pos="0 0 -0.015" size="0.028 0.007000000000000006" rgba="0.22 0.25 0.30 1" contype="0" conaffinity="0" mass="0" /><geom name="R_pad_geom" type="box" pos="0 0 0" size="0.045 0.045 0.008" rgba="0.14 0.16 0.19 1" contype="16" conaffinity="16" mass="0" condim="4" friction="1.0 0.030 0.001" solref="0.015 1.2" solimp="0.92 0.98 0.001" /><site name="R_grasp_site" pos="0 0 0.008" size="0.004" rgba="0.1 0.9 0.2 0.8" /></body></body></body>
+    <body name="payload_block" pos="-0.08669649006135416 1.2309918117050445 2.3560985110832386" quat="1 0 0 0"><freejoint name="object_freejoint" /><inertial pos="0 0 0" mass="2.0" diaginertia="0.011999999999999999 0.006666666666666667 0.013866666666666666" /><geom name="payload_block_geom" type="box" pos="0 0 0" size="0.08 0.12 0.06" material="block_mat" contype="16" conaffinity="16" mass="0" condim="4" friction="1.0 0.030 0.001" solref="0.015 1.2" solimp="0.92 0.98 0.001" /><geom name="payload_block_stripe" type="box" pos="0.0 0.0 0.061" size="0.068 0.03 0.0015" material="block_stripe" contype="0" conaffinity="0" mass="0" /><site name="object_center_site" pos="0 0 0" size="0.005" rgba="1 1 0 0.8" /><site name="object_left_site" pos="0.0 0.12 0.0" quat="0.7071067811865476 0.7071067811865475 0.0 0.0" size="0.004" rgba="0 0.7 1 0.8" /><site name="object_right_site" pos="0.0 -0.12 0.0" quat="0.7071067811865476 -0.7071067811865475 0.0 0.0" size="0.004" rgba="1 0.3 0.6 0.8" /></body></worldbody><actuator><motor name="L_actuator1" joint="L_motor1" /><motor name="L_actuator2" joint="L_motor2" /><motor name="L_actuator3" joint="L_motor3" /><motor name="L_actuator4" joint="L_motor4" /><motor name="L_actuator5" joint="L_motor5" /><motor name="L_actuator6" joint="L_motor6" /><motor name="L_actuator7" joint="L_motor7" /><motor name="R_actuator1" joint="R_motor1" /><motor name="R_actuator2" joint="R_motor2" /><motor name="R_actuator3" joint="R_motor3" /><motor name="R_actuator4" joint="R_motor4" /><motor name="R_actuator5" joint="R_motor5" /><motor name="R_actuator6" joint="R_motor6" /><motor name="R_actuator7" joint="R_motor7" /><position name="ajoint1" joint="kuka_joint1" kp="860000" kv="1400" ctrlrange="-3.14 3.14" />
+    <position name="ajoint2" joint="kuka_joint2" kp="860000" kv="1400" ctrlrange="-3.14 3.14" />
+    <position name="ajoint3" joint="kuka_joint3" kp="860000" kv="1400" ctrlrange="-3.14 3.14" />
+    <position name="ajoint4" joint="kuka_joint4" kp="160000" kv="900" ctrlrange="-3.14 3.14" />
+    <position name="ajoint5" joint="kuka_joint5" kp="160000" kv="900" ctrlrange="-3.14 3.14" />
+    <position name="ajoint6" joint="kuka_joint6" kp="160000" kv="900" ctrlrange="-3.14 3.14" />
+  </actuator><sensor><force name="L_wrist_force" site="L_wrist_ft_site" /><torque name="L_wrist_torque" site="L_wrist_ft_site" /><force name="R_wrist_force" site="R_wrist_ft_site" /><torque name="R_wrist_torque" site="R_wrist_ft_site" /></sensor><equality><weld name="L_support_weld" site1="L_base_mocap_site" site2="L_transition_plate_site" solref="0.004 1" solimp="0.97 0.99 0.0005" active="false" torquescale="1" /><weld name="R_support_weld" site1="R_base_mocap_site" site2="R_transition_plate_site" solref="0.004 1" solimp="0.97 0.99 0.0005" active="false" torquescale="1" /></equality><tendon><fixed name="L_spring1" stiffness="13816.7" damping="14.681298307711074" springlength="0"><joint joint="L_motor1" coef="1" /><joint joint="L_joint1" coef="-1" /></fixed><fixed name="L_spring2" stiffness="13878.0" damping="14.713830228733782" springlength="0"><joint joint="L_motor2" coef="1" /><joint joint="L_joint2" coef="-1" /></fixed><fixed name="L_spring3" stiffness="13325.0" damping="14.417697458332242" springlength="0"><joint joint="L_motor3" coef="1" /><joint joint="L_joint3" coef="-1" /></fixed><fixed name="L_spring4" stiffness="13250.0" damping="14.377065069060516" springlength="0"><joint joint="L_motor4" coef="1" /><joint joint="L_joint4" coef="-1" /></fixed><fixed name="L_spring5" stiffness="8306.0" damping="7.012240726044708" springlength="0"><joint joint="L_motor5" coef="1" /><joint joint="L_joint5" coef="-1" /></fixed><fixed name="L_spring6" stiffness="8399.0" damping="7.051388515746385" springlength="0"><joint joint="L_motor6" coef="1" /><joint joint="L_joint6" coef="-1" /></fixed><fixed name="L_spring7" stiffness="8368.0" damping="7.03836344614286" springlength="0"><joint joint="L_motor7" coef="1" /><joint joint="L_joint7" coef="-1" /></fixed><fixed name="R_spring1" stiffness="13816.7" damping="14.681298307711074" springlength="0"><joint joint="R_motor1" coef="1" /><joint joint="R_joint1" coef="-1" /></fixed><fixed name="R_spring2" stiffness="13878.0" damping="14.713830228733782" springlength="0"><joint joint="R_motor2" coef="1" /><joint joint="R_joint2" coef="-1" /></fixed><fixed name="R_spring3" stiffness="13325.0" damping="14.417697458332242" springlength="0"><joint joint="R_motor3" coef="1" /><joint joint="R_joint3" coef="-1" /></fixed><fixed name="R_spring4" stiffness="13250.0" damping="14.377065069060516" springlength="0"><joint joint="R_motor4" coef="1" /><joint joint="R_joint4" coef="-1" /></fixed><fixed name="R_spring5" stiffness="8306.0" damping="7.012240726044708" springlength="0"><joint joint="R_motor5" coef="1" /><joint joint="R_joint5" coef="-1" /></fixed><fixed name="R_spring6" stiffness="8399.0" damping="7.051388515746385" springlength="0"><joint joint="R_motor6" coef="1" /><joint joint="R_joint6" coef="-1" /></fixed><fixed name="R_spring7" stiffness="8368.0" damping="7.03836344614286" springlength="0"><joint joint="R_motor7" coef="1" /><joint joint="R_joint7" coef="-1" /></fixed></tendon></mujoco>

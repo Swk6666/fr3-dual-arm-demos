@@ -34,15 +34,16 @@ async function gunzip(data) {
 
 async function load() {
   const base = './assets/scene/', text = (name) => fetch(base + name).then((r) => { if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`); return r.text(); });
-  const [wasm, document, weld, pinch, wave] = await Promise.all([
-    bytes('./wasm/fr3_dual_arm.wasm', 'wasm'), text('dual_arm.json'), text('physics_weld.xml'), text('physics_friction_pinch.xml'),
-    bytes(`${base}wave.f64.gz`, 'wave').then(gunzip)]);
+  const [wasm, document, wave] = await Promise.all([
+    bytes('./wasm/fr3_dual_arm.wasm', 'wasm'), text('dual_arm.json'), bytes(`${base}wave.f64.gz`, 'wave').then(gunzip)]);
   Module = await createDualArmModule({ wasmBinary: wasm });
   session = new Module.WebSession();
-  const { gru } = JSON.parse(document);
+  const { gru, scenes } = JSON.parse(document);
+  for (const [name, xml] of await Promise.all(Object.keys(scenes).map(async (name) => [name, await text(`physics_${name}.xml`)])))
+    guard(() => session.addPhysics(name, xml));
   for (const [name, data] of await Promise.all(gru.files.map(async (name) => [name, await bytes(`${base}${gru.directory}/${name}`, 'gru')])))
     guard(() => session.writeFile(`${gru.mount}/${name}`, data));
-  guard(() => session.load(document, weld, pinch, wave));
+  guard(() => session.load(document, wave));
   postMessage({ type: 'ready' });
 }
 
